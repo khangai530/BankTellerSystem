@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="BankTeller.CurrencyDisplay/BankTeller.CurrencyDisplay.csproj" />
+  <Project Path="BankTeller.Server/BankTeller.Server.csproj" />
+  <Project Path="BankTeller.TellerApp/BankTeller.TellerApp.csproj" />
+  <Project Path="BankTeller.Terminal/BankTeller.Terminal.csproj" />
+  <Project Path="BankTeller.Tests/BankTeller.Tests.csproj" />
+</Solution>

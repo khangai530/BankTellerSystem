@@ -1,0 +1,51 @@
+﻿@page "/"
+@using Microsoft.AspNetCore.SignalR.Client
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@implements IAsyncDisposable
+
+<h3>💱 Валютын ханш (Realtime)</h3>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Валют</th>
+            <th>Ханш (₮)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var rate in rates)
+        {
+            <tr>
+                <td>@rate.Key</td>
+                <td>@rate.Value</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private Dictionary<string, decimal> rates = new();
+    private HubConnection? hubConnection;
+
+    protected override async Task OnInitializedAsync()
+    {
+        rates = await Http.GetFromJsonAsync<Dictionary<string, decimal>>("api/Currency") ?? new();
+        hubConnection = new HubConnectionBuilder()
+            .WithUrl(Navigation.ToAbsoluteUri("/currencyHub"))
+            .Build();
+        hubConnection.On<Dictionary<string, decimal>>("RatesChanged", (newRates) =>
+        {
+            rates = newRates;
+            StateHasChanged();
+        });
+        await hubConnection.StartAsync();
+        await hubConnection.SendAsync("SubscribeRates");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection != null)
+            await hubConnection.DisposeAsync();
+    }
+}
